@@ -1,9 +1,10 @@
 import { useCallback, useState } from "react"
 import { Checkbox } from "vscrui"
-import { VSCodeTextField } from "@vscode/webview-ui-toolkit/react"
+import { VSCodeButton, VSCodeTextField } from "@vscode/webview-ui-toolkit/react"
 
 import type { ProviderSettings } from "@roo-code/types"
-
+import { Button, buttonVariants } from "@src/components/ui/Button"
+import { Icon } from "@src/components/ui/Icon"
 import { useAppTranslation } from "@src/i18n/TranslationContext"
 import { VSCodeButtonLink } from "@src/components/common/VSCodeButtonLink"
 
@@ -33,6 +34,23 @@ export const Gemini = ({ apiConfiguration, setApiConfigurationField, fromWelcome
 		[setApiConfigurationField],
 	)
 
+	const handleAddApiKey = () => {
+		const newApiKeys = [...(apiConfiguration.geminiApiKeys || [])]
+		if (apiConfiguration.geminiApiKey && !newApiKeys.includes(apiConfiguration.geminiApiKey)) {
+			newApiKeys.push(apiConfiguration.geminiApiKey)
+		}
+		setApiConfigurationField("geminiApiKeys", newApiKeys)
+		setApiConfigurationField("geminiApiKey", "")
+	}
+
+	const handleRemoveApiKey = (keyToRemove: string) => {
+		const newApiKeys = (apiConfiguration.geminiApiKeys || []).filter((key) => key !== keyToRemove)
+		setApiConfigurationField("geminiApiKeys", newApiKeys)
+	}
+
+	const handleSelectApiKey = (key: string) => {
+		setApiConfigurationField("geminiApiKey", key)
+	}
 	return (
 		<>
 			<VSCodeTextField
@@ -51,7 +69,22 @@ export const Gemini = ({ apiConfiguration, setApiConfigurationField, fromWelcome
 					{t("settings:providers.getGeminiApiKey")}
 				</VSCodeButtonLink>
 			)}
-
+			<VSCodeButton onClick={handleAddApiKey} className="mt-2">
+				Add API Key
+			</VSCodeButton>
+			{(apiConfiguration.geminiApiKeys || []).map((key) => (
+				<div key={key} className="flex items-center mt-2">
+					<span className="truncate flex-1">****{key.slice(-4)}</span>
+					<Button
+						variant={apiConfiguration.geminiApiKey === key ? "default" : "secondary"}
+						onClick={() => handleSelectApiKey(key)}>
+						Select
+					</Button>
+					<Button onClick={() => handleRemoveApiKey(key)} className={buttonVariants({ variant: "icon" })}>
+						<Icon name="trash" />
+					</Button>
+				</div>
+			))}
 			<div>
 				<Checkbox
 					data-testid="checkbox-custom-base-url"

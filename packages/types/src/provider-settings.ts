@@ -282,6 +282,7 @@ const lmStudioSchema = baseProviderSettingsSchema.extend({
 })
 
 const geminiSchema = apiModelIdProviderModelSchema.extend({
+	geminiApiKeys: z.array(z.string()).optional(),
 	geminiApiKey: z.string().optional(),
 	googleGeminiBaseUrl: z.string().optional(),
 	enableUrlContext: z.boolean().optional(),
